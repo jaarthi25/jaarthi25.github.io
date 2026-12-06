@@ -72,19 +72,20 @@ p{margin:0 0 1em;max-width:66ch}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
 
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
-.collage{position:relative;height:540px}
-.collage .card{position:absolute;border-radius:12px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.1);background:#fff;will-change:transform}
+.collage{position:relative;height:560px}
+.collage .item{position:absolute;left:0;top:0;transform:translate3d(calc(var(--x,0px) + var(--px,0px)),calc(var(--y,0px) + var(--py,0px)),0) rotate(var(--r,0deg)) scale(var(--s,1));transition:transform 1.4s var(--ease);will-change:transform;cursor:default}
+.collage .item.hot{--s:1.05}
+.collage .card{border-radius:12px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.1);background:#fff;animation:bob 7s ease-in-out infinite}
 .collage .card img{width:100%}
-.collage .c1{width:230px;right:4%;top:0;--r:7deg;animation:float1 9s ease-in-out infinite}
-.collage .c2{width:290px;left:0;top:150px;--r:-6deg;z-index:2;animation:float2 11s ease-in-out infinite}
-.collage .c3{width:150px;right:10%;bottom:0;--r:4deg;z-index:3;border-radius:18px;border:6px solid #111c28;animation:float1 10s ease-in-out infinite reverse}
-.collage .chip{position:absolute;z-index:4;background:var(--frost);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);animation:float2 8s ease-in-out infinite}
+.collage .c1{width:230px}
+.collage .c2{width:290px;animation-duration:8.5s;animation-delay:-2s}
+.collage .c3{width:150px;border-radius:18px;border:6px solid #111c28;animation-duration:6.5s;animation-delay:-4s}
+.collage .chip{position:absolute;z-index:2;background:var(--frost);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);transition:opacity .5s}
 .collage .chip b{color:var(--signal);font-size:16px}
-.collage .ch1{left:6%;top:118px}
-.collage .ch2{right:0;bottom:120px;animation-delay:-3s}
-.collage .layer{transition:transform .6s var(--ease)}
-@keyframes float1{0%,100%{transform:translate(var(--px,0),var(--py,0)) rotate(var(--r,0)) translateY(0)}50%{transform:translate(var(--px,0),var(--py,0)) rotate(var(--r,0)) translateY(-14px)}}
-@keyframes float2{0%,100%{transform:translate(var(--px,0),var(--py,0)) rotate(var(--r,0)) translateY(0)}50%{transform:translate(var(--px,0),var(--py,0)) rotate(var(--r,0)) translateY(12px)}}
+.collage [data-k="br"] .chip{left:-26px;bottom:44px}
+.collage [data-k="tm"] .chip{left:46px;top:-24px}
+.collage [data-k="rl"] .chip{right:-70px;top:56%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(1.2deg)}}
 @media (max-width:980px){.hero-grid{grid-template-columns:1fr}.collage{display:none}}
 
 /* chain */
@@ -377,11 +378,9 @@ dialog[open]{animation:pop .35s var(--ease)}
       </div>
       </div>
       <div class="collage enter e3" id="collage" aria-hidden="true">
-        <div class="card c1"><img src="br_mumbai-1.jpg" alt="" width="910" height="1287"></div>
-        <div class="card c2"><img src="t_havmor.jpg" alt="" width="720" height="695"></div>
-        <div class="card c3"><img src="cover_reel_diwali.jpg" alt="" width="217" height="388"></div>
-        <div class="chip ch1"><b class="num">110</b> reactions</div>
-        <div class="chip ch2"><b class="num">3,266</b> reel views</div>
+        <div class="item" data-k="br"><div class="card c1"><img src="br_mumbai-1.jpg" alt="" width="910" height="1287"></div><div class="chip">Leasing <b>brochure</b></div></div>
+        <div class="item" data-k="tm"><div class="card c2"><img src="t_havmor.jpg" alt="" width="720" height="695"></div><div class="chip"><b class="num">110</b> reactions</div></div>
+        <div class="item" data-k="rl"><div class="card c3"><img src="cover_reel_diwali.jpg" alt="" width="217" height="388"></div><div class="chip"><b class="num">3,266</b> reel views</div></div>
       </div>
       </div>
 
@@ -915,9 +914,16 @@ function renderAud(k){var rows=D.demo[k].slice(0,8),tot=D.totals[k],mx=rows[0][1
 seg('aud','aria-pressed',function(b){renderAud(b.dataset.k);});
 onView(audUl,function(){renderAud('Seniority');},.2);
 
-/* hero collage parallax */
-(function(){var c=document.getElementById('collage');if(!c||RM||!window.matchMedia('(hover:hover)').matches)return;var cards=[].slice.call(c.children),depth=[18,30,40,24,34];
-  document.querySelector('.hero').addEventListener('mousemove',function(e){var x=e.clientX/window.innerWidth-.5,y=e.clientY/window.innerHeight-.5;cards.forEach(function(k,i){k.style.setProperty('--px',(-x*depth[i])+'px');k.style.setProperty('--py',(-y*depth[i])+'px');});});})();
+/* hero collage: shuffle + float + parallax */
+(function(){var c=document.getElementById('collage');if(!c)return;var items=[].slice.call(c.querySelectorAll('.item'));
+  var A=[{x:.70,y:.30,r:7,z:1},{x:.34,y:.54,r:-6,z:2},{x:.76,y:.76,r:4,z:3}];
+  var step=0,paused=false,hot=null;
+  function layout(){var w=c.clientWidth,h=c.clientHeight;items.forEach(function(it,i){var a=A[(i+step)%3];it.style.setProperty('--x',(a.x*w-it.offsetWidth/2)+'px');it.style.setProperty('--y',(a.y*h-it.offsetHeight/2)+'px');it.style.setProperty('--r',a.r+'deg');it.style.zIndex=it===hot?5:a.z;});}
+  layout();window.addEventListener('resize',layout);window.addEventListener('load',layout);
+  if(!RM){setInterval(function(){if(paused||document.hidden)return;step=(step+1)%3;layout();},4000);}
+  items.forEach(function(it){it.addEventListener('mouseenter',function(){paused=true;hot=it;it.classList.add('hot');layout();});it.addEventListener('mouseleave',function(){paused=false;hot=null;it.classList.remove('hot');layout();});});
+  if(RM||!window.matchMedia('(hover:hover)').matches)return;var depth=[16,26,36];
+  document.querySelector('.hero').addEventListener('mousemove',function(e){var x=e.clientX/window.innerWidth-.5,y=e.clientY/window.innerHeight-.5;items.forEach(function(k,i){k.style.setProperty('--px',(-x*depth[i])+'px');k.style.setProperty('--py',(-y*depth[i])+'px');});});})();
 
 /* phone tilt */
 if(!RM&&window.matchMedia('(hover:hover)').matches){document.querySelectorAll('.phone').forEach(function(p){var b=p.querySelector('.body');
