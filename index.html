@@ -63,7 +63,7 @@ p{margin:0 0 1em;max-width:66ch}
 .kicker .temp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(127,182,218,.4);border-radius:99px;font-variant-numeric:tabular-nums;color:var(--frost)}
 .kicker .dot{width:8px;height:8px;border-radius:50%;background:#4FD1A5;box-shadow:0 0 0 0 rgba(79,209,165,.6);animation:ping 2s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 8px rgba(79,209,165,0)}100%{box-shadow:0 0 0 0 rgba(79,209,165,0)}}
-.hero h1{font-size:clamp(68px,10.5vw,150px);font-weight:880;font-variation-settings:"wdth" 125;letter-spacing:-.045em;line-height:.86;display:flex;gap:.22em;flex-wrap:wrap}
+.hero h1{white-space:nowrap;flex-wrap:nowrap;font-size:clamp(60px,9vw,140px);font-weight:880;font-variation-settings:"wdth" 125;letter-spacing:-.045em;line-height:.86;display:flex;gap:.22em;flex-wrap:wrap}
 .hero h1 span{display:inline-block}
 .statement{font-size:clamp(24px,3.2vw,40px);font-weight:700;font-variation-settings:"wdth" 112;line-height:1.12;letter-spacing:-.015em;margin:28px 0 18px;max-width:24ch}
 .statement em{font-style:normal;color:var(--ember)}
@@ -738,6 +738,10 @@ function tween(node,from,to,opt){opt=opt||{};var dur=RM?0:(opt.dur||1400),dec=op
   function f(ts){if(!t0)t0=ts;var p=dur?Math.min(1,(ts-t0)/dur):1;node.textContent=pre+fmt(from+(to-from)*ease(p),dec)+suf;if(p<1)node._raf=requestAnimationFrame(f);}
   node._raf=requestAnimationFrame(f);}
 function onView(node,cb,th){if(!('IntersectionObserver' in window)){cb();return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){cb();io.disconnect();}});},{threshold:th||.25});io.observe(node);}
+
+/* fit name on one line */
+function fitTitle(){var h=document.querySelector('.hero h1');if(!h)return;h.style.fontSize='';var cs=parseFloat(getComputedStyle(h).fontSize),avail=h.parentElement.clientWidth,need=h.scrollWidth;if(need>avail)h.style.fontSize=Math.floor(cs*avail/need*0.98)+'px';}
+fitTitle();window.addEventListener('resize',fitTitle);if(document.fonts)document.fonts.ready.then(function(){fitTitle();setTimeout(fitTitle,300);});
 
 /* entrance */
 requestAnimationFrame(function(){document.body.classList.add('loaded');});
