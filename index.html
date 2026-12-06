@@ -40,6 +40,7 @@ p{margin:0 0 1em;max-width:66ch}
 /* progress + nav */
 .progress{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--signal);transform-origin:0 50%;transform:scaleX(0);z-index:50}
 .top{position:fixed;left:0;right:0;top:0;z-index:40;transition:background .35s,border-color .35s,color .35s;border-bottom:1px solid transparent;color:var(--frost)}
+.top.dim{background:rgba(11,34,56,.86);backdrop-filter:blur(10px);border-color:rgba(201,220,232,.12)}
 .top.solid{background:rgba(238,244,248,.94);backdrop-filter:blur(10px);border-color:var(--rime);color:var(--ink)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .brand{font-weight:850;font-variation-settings:var(--wide);text-decoration:none;font-size:19px}
@@ -748,7 +749,7 @@ requestAnimationFrame(function(){document.body.classList.add('loaded');});
 
 /* progress bar + nav */
 var prog=document.getElementById('progress'),nav=document.getElementById('nav'),hero=document.querySelector('.hero');
-function onScroll(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.transform='scaleX('+p+')';nav.classList.toggle('solid',h.scrollTop>hero.offsetHeight-80);}
+function onScroll(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.transform='scaleX('+p+')';nav.classList.toggle('solid',h.scrollTop>hero.offsetHeight-80);nav.classList.toggle('dim',h.scrollTop>20&&h.scrollTop<=hero.offsetHeight-80);}
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 /* reveal + counters */
